@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart - CareBox</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="offer-bar"></div>
+  <div id="header"></div>
+  <div id="mobile-menu"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="separator">›</span>
+        <span class="current">Cart</span>
+      </div>
+      <h2 style="font-size:22px;margin-bottom:20px;">Shopping Cart <span class="text-bn" style="font-size:14px;color:var(--text-muted);">শপিং কার্ট</span></h2>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;">
+        <div id="cart-items"></div>
+        <div id="cart-summary"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="bottom-nav"></div>
+  <div id="floating-buttons"></div>
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      initPage();
+      renderCartPage();
+    });
+  </script>
+</body>
+</html>

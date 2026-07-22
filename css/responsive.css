@@ -1,0 +1,223 @@
+/* ==========================================
+   RESPONSIVE DESIGN
+   Mobile First - CareBox Premium Healthcare
+   ========================================== */
+
+/* ========== MOBILE FIRST: Base styles are mobile (up to 767px) ========== */
+
+/* Header mobile */
+.header-nav { display: none; }
+.hamburger { display: flex; }
+.header-logo .logo-text small { display: none; }
+
+/* Bottom nav mobile */
+.bottom-nav { display: block; }
+.main-content { padding-bottom: calc(var(--bottom-nav-height) + 20px); }
+
+/* Floating buttons */
+.floating-buttons { bottom: calc(var(--bottom-nav-height) + 16px); }
+
+/* Grid mobile */
+.grid-2 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3 { grid-template-columns: 1fr; }
+.grid-4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+/* Product card mobile */
+.product-card-body { padding: 12px; }
+.product-card-actions { padding: 0 12px 12px; }
+.product-card-actions .btn { font-size: 11px; padding: 7px 10px; min-height: 38px; }
+
+/* Section mobile */
+.section { padding: 28px 0; }
+.section-header { margin-bottom: 24px; }
+
+/* Offer Bar Mobile */
+.offer-bar-item {
+  font-size: 12px;
+  gap: 6px;
+}
+.offer-bar-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+.offer-bar-text-en {
+  font-size: 12px;
+}
+.offer-bar-text-bn {
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+.offer-bar-sep {
+  font-size: 12px;
+}
+
+/* Hero Slider Mobile */
+.hero-slide {
+  min-height: 420px;
+}
+
+.hero-slide-container {
+  flex-direction: column;
+  text-align: center;
+  padding: 60px 16px calc(60px + var(--bottom-nav-height));
+  gap: 24px;
+}
+
+.hero-slide-content {
+  max-width: 100%;
+}
+
+.hero-slide-products {
+  justify-content: center;
+}
+
+.hero-slide-emoji {
+  font-size: 100px;
+}
+
+.hero-swiper-prev,
+.hero-swiper-next {
+  display: none !important;
+}
+
+/* Footer mobile */
+.footer-grid {
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+/* ========== 375px ========== */
+@media (min-width: 375px) {
+  .grid-4 { gap: 12px; }
+}
+
+/* ========== 425px ========== */
+@media (min-width: 425px) {
+  .container { padding: 0 20px; }
+  .grid-4 { gap: 14px; }
+}
+
+/* ========== TABLET: 768px ========== */
+@media (min-width: 768px) {
+  .container { padding: 0 24px; }
+  .section { padding: 48px 0; }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .grid-4 { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+  .product-card-body { padding: 16px; }
+  .product-card-actions { padding: 0 16px 16px; }
+
+  .floating-buttons { bottom: 24px; }
+
+  .bottom-nav { display: none; }
+  .main-content { padding-bottom: 24px; }
+
+  /* Hero Tablet */
+  .hero-slide {
+    min-height: 480px;
+  }
+
+  .hero-slide-container {
+    flex-direction: row;
+    text-align: left;
+    padding: 80px 24px;
+  }
+
+  .hero-slide-emoji {
+    font-size: 140px;
+  }
+
+  .hero-swiper-prev,
+  .hero-swiper-next {
+    display: flex !important;
+  }
+
+  /* Footer tablet */
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr;
+  }
+}
+
+/* ========== LAPTOP: 1024px ========== */
+@media (min-width: 1024px) {
+  .container { padding: 0 32px; }
+  .section { padding: 64px 0; }
+
+  .hamburger { display: none; }
+  .header-nav { display: flex; }
+  .header-logo .logo-text small { display: block; }
+
+  .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  .mobile-menu { display: none !important; }
+  .mobile-menu-overlay { display: none !important; }
+
+  .product-card:hover { transform: translateY(-6px); }
+
+  /* Hero Desktop */
+  .hero-slide {
+    min-height: 560px;
+  }
+
+  .hero-slide-container {
+    padding: 80px 40px;
+  }
+
+  .hero-slide-emoji {
+    font-size: 160px;
+  }
+
+  /* Footer desktop */
+  .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+}
+
+/* ========== DESKTOP: 1440px ========== */
+@media (min-width: 1440px) {
+  .container { max-width: 1320px; }
+  .grid-4 { gap: 24px; }
+}
+
+/* ========== 4K: 2560px ========== */
+@media (min-width: 2560px) {
+  html { font-size: 18px; }
+  .container { max-width: 1600px; }
+  :root {
+    --header-height: 80px;
+    --offer-bar-height: 44px;
+  }
+}
+
+/* ========== TABLET PORTRAIT ========== */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header-nav { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: block; }
+  .grid-4 { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ========== MOBILE LANDSCAPE ========== */
+@media (max-width: 767px) and (orientation: landscape) {
+  .hero-slide { min-height: 320px; }
+  .hero-slide-title { font-size: 24px; }
+}
+
+/* ========== REDUCED MOTION ========== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ========== PRINT ========== */
+@media print {
+  .offer-bar, .header, .bottom-nav, .floating-buttons,
+  .mobile-menu, .mobile-menu-overlay { display: none !important; }
+  .main-content { padding-top: 0; }
+}

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product - CareBox</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="offer-bar"></div>
+  <div id="header"></div>
+  <div id="mobile-menu"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="breadcrumb" id="breadcrumb"></div>
+
+      <!-- SECTION 1+2: Product Hero - Gallery + Info -->
+      <section id="product-hero" class="pd-hero"></section>
+
+      <!-- SECTION 3: Product Features -->
+      <section id="product-features" class="pd-section"></section>
+
+      <!-- SECTION 4: Specifications -->
+      <section id="product-specs" class="pd-section"></section>
+
+      <!-- SECTION 5: Benefits -->
+      <section id="product-benefits" class="pd-section"></section>
+
+      <!-- SECTION 6: Usage Instructions -->
+      <section id="product-usage" class="pd-section"></section>
+
+      <!-- SECTION 7: Reviews -->
+      <section id="product-reviews" class="pd-section"></section>
+
+      <!-- SECTION 8: Related Products -->
+      <section id="related-products" class="pd-section"></section>
+    </div>
+  </main>
+
+  <div id="bottom-nav"></div>
+  <div id="floating-buttons"></div>
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function getFeatureIcon(text) {
+      const t = text.toLowerCase();
+      if (/heartbeat|detect|irregular|pulse|heart/.test(t)) return '❤️';
+      if (/display|lcd|oled|screen|monitor/.test(t)) return '📱';
+      if (/memory|store|data|log/.test(t)) return '💾';
+      if (/power|usb|battery|charg/.test(t)) return '🔋';
+      if (/silent|quiet|noise/.test(t)) return '🔇';
+      if (/portable|lightweight|compact|travel/.test(t)) return '🎒';
+      if (/accurate|precision|precise|accur/.test(t)) return '🎯';
+      if (/auto|automatic|shut|timer/.test(t)) return '⚡';
+      if (/washable|clean|wash|hygien/.test(t)) return '🧼';
+      if (/heat|therm|warm/.test(t)) return '🔥';
+      if (/safe|protect|shield|safe/.test(t)) return '🛡️';
+      if (/fast|quick|speed|rapid/.test(t)) return '⚡';
+      if (/easy|simple|convenient/.test(t)) return '✅';
+      return '✓';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initPage();
+      const productId = getUrlParam('id');
+      const product = getProductById(productId);
+
+      if (!product) {
+        document.getElementById('product-hero').innerHTML = '<div class="empty-state"><h3>Product not found</h3><a href="shop.html" class="btn btn-primary mt-16">Browse Products</a></div>';
+        return;
+      }
+
+      const category = getCategoryById(product.category);
+      const discount = getDiscountPercent(product.price, product.oldPrice);
+      document.title = product.name + ' - CareBox';
+
+      var allImages = product.images
+        ? [product.images.main].concat(product.images.thumbnails.filter(function(t) { return t !== product.images.main; })).filter(Boolean)
+        : product.image ? [product.image] : [];
+
+      var mainSrc = allImages[0] || null;
+      var inWL = isInWishlist(product.id);
+
+      // Breadcrumb
+      var crumbHTML = '<a href="index.html">Home</a><span class="separator">\u203a</span>';
+      crumbHTML += '<a href="shop.html">Shop</a><span class="separator">\u203a</span>';
+      if (category) {
+        crumbHTML += '<a href="category.html?id=' + product.category + '">' + category.name + '</a><span class="separator">\u203a</span>';
+      }
+      crumbHTML += '<span class="current">' + product.name + '</span>';
+      document.getElementById('breadcrumb').innerHTML = crumbHTML;
+
+      renderHero(product, category, discount, allImages, mainSrc, inWL);
+      renderFeatures(product);
+      renderSpecs(product);
+      renderBenefits(product);
+      renderUsage(product);
+      renderReviews(product);
+      renderRelated(product);
+      initGallery(allImages);
+    });
+
+    function renderHero(product, category, discount, allImages, mainSrc, inWL) {
+      var el = document.getElementById('product-hero');
+
+      // Gallery HTML
+      var galleryMain = mainSrc
+        ? '<img src="' + mainSrc + '" alt="' + product.name + '" loading="lazy" id="gallery-main-img" style="transition:opacity 0.3s;">'
+        : '<span class="gallery-placeholder" style="font-size:120px;display:flex;align-items:center;justify-content:center;height:100%;">' + (product.emoji || '') + '</span>';
+
+      var thumbsHTML = '';
+      if (allImages.length > 1) {
+        thumbsHTML = allImages.map(function(src, i) {
+          return '<button class="product-gallery-thumb ' + (i === 0 ? 'active' : '') + '" data-index="' + i + '" data-src="' + src + '" onclick="window.CareGallery.goTo(' + i + ')" aria-label="View image ' + (i + 1) + '"><img src="' + src + '" alt="' + product.name + ' view ' + (i + 1) + '" loading="lazy"></button>';
+        }).join('');
+      }
+
+      var navHTML = '';
+      if (allImages.length > 1) {
+        navHTML = '<button class="product-gallery-nav prev" onclick="window.CareGallery.prev()" aria-label="Previous image">\u2039</button>';
+        navHTML += '<button class="product-gallery-nav next" onclick="window.CareGallery.next()" aria-label="Next image">\u203a</button>';
+        navHTML += '<span class="product-gallery-counter" id="gallery-counter">1 / ' + allImages.length + '</span>';
+      }
+
+      var badgeHTML = '';
+      if (discount > 0) badgeHTML += '<span class="badge-pill badge-danger">-' + discount + '% OFF</span>';
+      if (product.badge) badgeHTML += '<span class="badge-pill badge-info">' + product.badge + '</span>';
+
+      var priceHTML = '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px;">';
+      priceHTML += '<span style="font-size:32px;font-weight:800;color:var(--primary);">' + formatPrice(product.price) + '</span>';
+      if (product.oldPrice) {
+        priceHTML += '<span style="font-size:18px;color:var(--text-muted);text-decoration:line-through;">' + formatPrice(product.oldPrice) + '</span>';
+      }
+      if (discount > 0) {
+        priceHTML += '<span style="font-size:15px;color:var(--danger);font-weight:700;background:var(--danger-bg, #FEF2F2);padding:4px 10px;border-radius:20px;">Save ' + formatPrice(product.oldPrice - product.price) + '</span>';
+      }
+      priceHTML += '</div>';
+
+      var stockClass = product.stock === 'in-stock' ? 'in-stock' : 'out-of-stock';
+      var stockText = product.stock === 'in-stock' ? '\u2713 In Stock \u2013 Ready to Ship' : '\u2717 Out of Stock';
+      var stockHTML = '<span class="product-card-stock ' + stockClass + '" style="font-size:13px;margin-bottom:16px;display:inline-block;">' + stockText + '</span>';
+
+      var descHTML = '<p style="font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:12px;">' + product.description + '</p>';
+      if (product.descriptionBn) {
+        descHTML += '<p style="font-size:13px;color:var(--text-muted);font-family:var(--font-bn);margin-bottom:20px;line-height:1.7;">' + product.descriptionBn + '</p>';
+      }
+
+      var btnDisabled = product.stock === 'out-of-stock' ? ' disabled' : '';
+      var ctaHTML = '<div style="display:flex;gap:12px;margin-bottom:16px;">';
+      ctaHTML += '<button onclick="addToCart(\'' + product.id + '\')" class="btn btn-outline btn-lg" style="flex:1;"' + btnDisabled + '>\uD83D\uDED2 Add to Cart</button>';
+      ctaHTML += '<button onclick="buyNow(\'' + product.id + '\')" class="btn btn-primary btn-lg" style="flex:1;"' + btnDisabled + '>\u26A1 Buy Now</button>';
+      ctaHTML += '</div>';
+
+      var wlBg = inWL ? '#FEF2F2' : 'var(--bg)';
+      var wlColor = inWL ? 'var(--danger)' : 'var(--text-muted)';
+      var wlBorder = inWL ? '#FECACA' : 'var(--border)';
+      var wlIcon = inWL ? '\u2764\uFE0F' : '\u2764\uFE0F';
+      var wlText = inWL ? 'In Wishlist' : 'Add to Wishlist';
+      var wishlistHTML = '<button onclick="toggleWishlist(\'' + product.id + '\')" class="btn btn-sm" style="background:' + wlBg + ';color:' + wlColor + ';border:1px solid ' + wlBorder + ';">' + wlIcon + ' ' + wlText + '</button>';
+
+      var warrantyText = product.warranty || '1 Year';
+      var infoBarHTML = '<div style="margin-top:24px;padding:16px;background:var(--accent);border-radius:var(--radius);display:flex;flex-direction:column;gap:8px;">';
+      infoBarHTML += '<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span>\uD83D\uDE9A</span> Delivery charge \u09F3110 all over Bangladesh (1-3 days)</div>';
+      infoBarHTML += '<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span>\uD83D\uDD04</span> 7-day easy return policy</div>';
+      infoBarHTML += '<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span>\uD83D\uDEE1\uFE0F</span> ' + warrantyText + ' manufacturer warranty</div>';
+      infoBarHTML += '<div style="display:flex;align-items:center;gap:8px;font-size:13px;"><span>\uD83D\uDCB3</span> Cash on Delivery available</div>';
+      infoBarHTML += '</div>';
+
+      var html = '<div class="pd-hero-inner">';
+      // Left: Gallery
+      html += '<div class="pd-hero-gallery product-gallery">';
+      html += '<div class="product-gallery-main" id="gallery-main" onclick="window.CareGallery.zoom()">';
+      html += '<div class="product-gallery-badges">' + badgeHTML + '</div>';
+      html += galleryMain;
+      html += navHTML;
+      html += '</div>';
+      if (thumbsHTML) {
+        html += '<div class="product-gallery-thumbs" id="gallery-thumbs">' + thumbsHTML + '</div>';
+      }
+      html += '</div>';
+
+      // Right: Info
+      html += '<div class="pd-hero-info">';
+      if (category) {
+        html += '<span style="font-size:12px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:0.5px;">' + category.name + '</span>';
+      }
+      html += '<h1 style="font-size:26px;margin:8px 0 4px;line-height:1.3;">' + product.name + '</h1>';
+      html += '<p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;margin-bottom:12px;">' + (product.nameBn || '') + '</p>';
+      html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">';
+      html += '<span style="color:var(--warning);font-size:16px;">' + getStars(product.rating) + '</span>';
+      html += '<span style="font-size:14px;color:var(--text-secondary);">' + product.rating + ' (' + product.reviews + ' reviews)</span>';
+      html += '</div>';
+      html += priceHTML;
+      html += stockHTML;
+      html += descHTML;
+      html += ctaHTML;
+      html += '<div style="margin-bottom:16px;">' + wishlistHTML + '</div>';
+      html += infoBarHTML;
+      html += '</div>';
+      html += '</div>';
+
+      el.innerHTML = html;
+    }
+
+    function renderFeatures(product) {
+      var el = document.getElementById('product-features');
+      if (!product.features || product.features.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      var html = '<div class="pd-section-title"><h2>Key Features</h2><p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;">\u09AE\u09C2\u09B2 \u09AC\u09C8\u09B6\u09BF\u09B7\u09CD\u099F\u09CD\u09AF</p></div>';
+      html += '<div class="pd-feature-grid">';
+      product.features.forEach(function(f) {
+        html += '<div class="pd-feature-card">';
+        html += '<div class="pd-feature-icon">' + getFeatureIcon(f) + '</div>';
+        html += '<span>' + f + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    function renderSpecs(product) {
+      var el = document.getElementById('product-specs');
+      if (!product.specifications || product.specifications.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      var html = '<div class="pd-section-title"><h2>Specifications</h2><p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;">\u09AC\u09BF\u09A8\u09BF\u09B0\u09CD\u09A6\u09C7\u09B6</p></div>';
+      html += '<div class="pd-spec-table">';
+      product.specifications.forEach(function(spec, i) {
+        html += '<div class="pd-spec-row">';
+        html += '<div class="pd-spec-label">' + spec.label + '</div>';
+        html += '<div class="pd-spec-value">' + spec.value + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    function renderBenefits(product) {
+      var el = document.getElementById('product-benefits');
+      if (!product.benefits || product.benefits.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      var html = '<div class="pd-section-title"><h2>Benefits</h2><p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;">\u09B8\u09C1\u09AC\u09BF\u09A7\u09BE</p></div>';
+      html += '<div class="pd-benefit-grid">';
+      product.benefits.forEach(function(b) {
+        html += '<div class="pd-benefit-card">';
+        html += '<div class="pd-benefit-check">\u2714</div>';
+        html += '<span>' + b + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    function renderUsage(product) {
+      var el = document.getElementById('product-usage');
+      if (!product.usage || product.usage.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+      var html = '<div class="pd-section-title"><h2>How to Use</h2><p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;">\u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0\u09A3\u09C7\u09B0 \u09A8\u09BF\u09B0\u09CD\u09A6\u09C7\u09B6\u09A8\u09BE</p></div>';
+      html += '<div class="pd-usage-steps">';
+      product.usage.forEach(function(step, i) {
+        html += '<div class="pd-usage-step">';
+        html += '<div class="pd-usage-num">' + (i + 1) + '</div>';
+        html += '<div class="pd-usage-line"></div>';
+        html += '<div class="pd-usage-text">' + step + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+      el.innerHTML = html;
+    }
+
+    function renderReviews(product) {
+      var el = document.getElementById('product-reviews');
+      var productReviews = (typeof REVIEWS !== 'undefined')
+        ? REVIEWS.filter(function(r) { return r.productId === product.id; })
+        : [];
+
+      // Rating summary
+      var ratingDist = [0, 0, 0, 0, 0];
+      productReviews.forEach(function(r) {
+        if (r.rating >= 1 && r.rating <= 5) ratingDist[r.rating - 1]++;
+      });
+      var totalReviews = productReviews.length || product.reviews || 0;
+
+      var html = '<div class="pd-section-title"><h2>Customer Reviews</h2><p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;">\u0997\u09CD\u09B0\u09BE\u09B9\u0995 \u09AA\u09B0\u09CD\u09AF\u09BE\u09B2\u09CB\u099A\u09A8\u09BE</p></div>';
+
+      html += '<div class="pd-review-summary">';
+      html += '<div class="pd-review-summary-left">';
+      html += '<div class="pd-review-big-rating">' + product.rating + '</div>';
+      html += '<div style="color:var(--warning);font-size:20px;">' + getStars(product.rating) + '</div>';
+      html += '<div style="font-size:14px;color:var(--text-secondary);margin-top:4px;">' + totalReviews + ' review' + (totalReviews !== 1 ? 's' : '') + '</div>';
+      html += '</div>';
+      html += '<div class="pd-review-bars">';
+      for (var s = 5; s >= 1; s--) {
+        var count = ratingDist[s - 1];
+        var pct = totalReviews > 0 ? Math.round((count / totalReviews) * 100) : 0;
+        html += '<div class="pd-review-bar-row">';
+        html += '<span class="pd-review-bar-label">' + s + ' \u2605</span>';
+        html += '<div class="pd-review-bar-track"><div class="pd-review-bar-fill" style="width:' + pct + '%"></div></div>';
+        html += '<span class="pd-review-bar-count">' + count + '</span>';
+        html += '</div>';
+      }
+      html += '</div>';
+      html += '</div>';
+
+      // Review cards
+      if (productReviews.length > 0) {
+        html += '<div class="pd-review-list">';
+        productReviews.forEach(function(review) {
+          var initial = review.nameEn ? review.nameEn.charAt(0).toUpperCase() : '?';
+          var starsStr = getStars(review.rating);
+          html += '<div class="pd-review-card">';
+          html += '<div class="pd-review-avatar">' + (review.avatar || initial) + '</div>';
+          html += '<div class="pd-review-body">';
+          html += '<div class="pd-review-meta">';
+          html += '<h5>' + (review.nameEn || 'Customer') + '</h5>';
+          html += '<span class="pd-review-date">' + formatDate(review.date) + '</span>';
+          html += '</div>';
+          html += '<div class="pd-review-stars" style="color:var(--warning);font-size:14px;margin-bottom:6px;">' + starsStr + '</div>';
+          html += '<p class="pd-review-text">' + review.text + '</p>';
+          html += '</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+      } else {
+        html += '<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:14px;">No reviews yet for this product. Be the first to review!</div>';
+      }
+
+      el.innerHTML = html;
+    }
+
+    function renderRelated(product) {
+      var el = document.getElementById('related-products');
+      var related = PRODUCTS.filter(function(p) {
+        return p.category === product.category && p.id !== product.id;
+      }).slice(0, 6);
+
+      if (related.length === 0) {
+        el.style.display = 'none';
+        return;
+      }
+
+      var html = '<div class="pd-section-title"><h2>Related Products</h2><p style="font-family:var(--font-bn);color:var(--text-muted);font-size:14px;">\u09B8\u09AE\u09CD\u09AA\u09B0\u09CD\u0995\u09BF\u09A4 \u09AA\u09A3\u09CD\u09AF</p></div>';
+      html += '<div class="pd-carousel">';
+      html += '<button class="pd-carousel-btn pd-carousel-prev" onclick="scrollCarousel(\'related-track\', -1)" aria-label="Scroll left">\u2039</button>';
+      html += '<div class="pd-carousel-track" id="related-track">';
+      related.forEach(function(p) {
+        html += '<div class="pd-carousel-item">' + renderProductCard(p) + '</div>';
+      });
+      html += '</div>';
+      html += '<button class="pd-carousel-btn pd-carousel-next" onclick="scrollCarousel(\'related-track\', 1)" aria-label="Scroll right">\u203a</button>';
+      html += '</div>';
+
+      el.innerHTML = html;
+    }
+
+    function scrollCarousel(trackId, direction) {
+      var track = document.getElementById(trackId);
+      if (!track) return;
+      var scrollAmt = 320;
+      track.scrollBy({ left: direction * scrollAmt, behavior: 'smooth' });
+    }
+
+    function initGallery(allImages) {
+      if (allImages.length <= 1) return;
+
+      var current = 0;
+      var mainImg = document.getElementById('gallery-main-img');
+      var thumbs = document.querySelectorAll('.product-gallery-thumb');
+      var counter = document.getElementById('gallery-counter');
+      var total = allImages.length;
+
+      function goTo(idx) {
+        if (idx < 0) idx = total - 1;
+        if (idx >= total) idx = 0;
+        current = idx;
+        if (mainImg) {
+          mainImg.style.opacity = '0';
+          setTimeout(function() {
+            mainImg.src = allImages[current];
+            mainImg.style.opacity = '1';
+          }, 150);
+        }
+        thumbs.forEach(function(t, i) { t.classList.toggle('active', i === current); });
+        if (counter) counter.textContent = (current + 1) + ' / ' + total;
+      }
+
+      function next() { goTo(current + 1); }
+      function prev() { goTo(current - 1); }
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowRight') next();
+        if (e.key === 'ArrowLeft') prev();
+        if (e.key === 'Escape') closeZoom();
+      });
+
+      var touchStartX = 0;
+      var galleryMain = document.getElementById('gallery-main');
+      if (galleryMain) {
+        galleryMain.addEventListener('touchstart', function(e) {
+          touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        galleryMain.addEventListener('touchend', function(e) {
+          var diff = touchStartX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 50) {
+            diff > 0 ? next() : prev();
+          }
+        }, { passive: true });
+      }
+
+      function openZoom() {
+        var overlay = document.querySelector('.gallery-zoom-overlay');
+        if (!overlay) {
+          overlay = document.createElement('div');
+          overlay.className = 'gallery-zoom-overlay';
+          overlay.innerHTML = '<button class="gallery-zoom-close" onclick="window.CareGallery.closeZoom()" aria-label="Close zoom">&times;</button><button class="gallery-zoom-nav prev" onclick="event.stopPropagation(); window.CareGallery.prev()" aria-label="Previous">\u2039</button><img src="" alt="Zoomed product image"><button class="gallery-zoom-nav next" onclick="event.stopPropagation(); window.CareGallery.next()" aria-label="Next">\u203a</button><span class="gallery-zoom-counter"></span>';
+          overlay.addEventListener('click', function(e) {
+            if (e.target === overlay) closeZoom();
+          });
+          document.body.appendChild(overlay);
+        }
+        var zoomImg = overlay.querySelector('img');
+        var zoomCounter = overlay.querySelector('.gallery-zoom-counter');
+        zoomImg.src = allImages[current];
+        zoomCounter.textContent = (current + 1) + ' / ' + total;
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeZoom() {
+        var overlay = document.querySelector('.gallery-zoom-overlay');
+        if (overlay) {
+          overlay.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      }
+
+      var origGoTo = goTo;
+      var wrappedGoTo = function(idx) {
+        origGoTo(idx);
+        var overlay = document.querySelector('.gallery-zoom-overlay');
+        if (overlay && overlay.classList.contains('active')) {
+          overlay.querySelector('img').src = allImages[current];
+          overlay.querySelector('.gallery-zoom-counter').textContent = (current + 1) + ' / ' + total;
+        }
+      };
+
+      window.CareGallery = {
+        goTo: function(idx) { wrappedGoTo(idx); },
+        next: next,
+        prev: prev,
+        zoom: openZoom,
+        closeZoom: closeZoom
+      };
+    }
+  </script>
+
+  <style>
+    .pd-hero-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 8px;
+      align-items: start;
+    }
+
+    .pd-section {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pd-section-title {
+      margin-bottom: 24px;
+    }
+
+    .pd-section-title h2 {
+      font-size: 22px;
+      margin: 0 0 2px;
+    }
+
+    .pd-feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .pd-feature-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .pd-feature-icon {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .pd-spec-table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .pd-spec-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pd-spec-row:last-child {
+      border-bottom: none;
+    }
+
+    .pd-spec-row:nth-child(odd) {
+      background: var(--bg);
+    }
+
+    .pd-spec-label {
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      border-right: 1px solid var(--border);
+    }
+
+    .pd-spec-value {
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .pd-benefit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .pd-benefit-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text-secondary);
+      border-left: 3px solid var(--primary);
+    }
+
+    .pd-benefit-check {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark, #0d9488));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pd-usage-steps {
+      position: relative;
+      padding-left: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .pd-usage-step {
+      position: relative;
+      padding-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .pd-usage-step:last-child {
+      padding-bottom: 0;
+    }
+
+    .pd-usage-step:last-child .pd-usage-line {
+      display: none;
+    }
+
+    .pd-usage-num {
+      position: absolute;
+      left: -48px;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    .pd-usage-line {
+      position: absolute;
+      left: -30px;
+      top: 36px;
+      width: 2px;
+      bottom: 0;
+      background: var(--border);
+    }
+
+    .pd-usage-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding-top: 7px;
+    }
+
+    .pd-review-summary {
+      display: flex;
+      gap: 40px;
+      padding: 24px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 32px;
+      align-items: center;
+    }
+
+    .pd-review-summary-left {
+      text-align: center;
+      min-width: 140px;
+    }
+
+    .pd-review-big-rating {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .pd-review-bars {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pd-review-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pd-review-bar-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .pd-review-bar-track {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pd-review-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 0.4s;
+    }
+
+    .pd-review-bar-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 24px;
+    }
+
+    .pd-review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pd-review-card {
+      display: flex;
+      gap: 16px;
+      padding: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .pd-review-avatar {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark, #0d9488));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .pd-review-body {
+      flex: 1;
+    }
+
+    .pd-review-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .pd-review-meta h5 {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .pd-review-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pd-review-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .pd-carousel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pd-carousel-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      padding: 8px 4px;
+    }
+
+    .pd-carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pd-carousel-item {
+      flex: 0 0 280px;
+      scroll-snap-align: start;
+    }
+
+    .pd-carousel-btn {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      z-index: 2;
+    }
+
+    .pd-carousel-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .pd-hero-inner {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .pd-benefit-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pd-review-summary {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+
+      .pd-carousel-item {
+        flex: 0 0 240px;
+      }
+
+      .pd-feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pd-usage-steps {
+        padding-left: 48px;
+      }
+    }
+  </style>
+</body>
+</html>

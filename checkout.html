@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - CareBox</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="offer-bar"></div>
+  <div id="header"></div>
+  <div id="mobile-menu"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="separator">›</span>
+        <a href="cart.html">Cart</a>
+        <span class="separator">›</span>
+        <span class="current">Checkout</span>
+      </div>
+      <h2 style="font-size:22px;margin-bottom:20px;">Checkout <span class="text-bn" style="font-size:14px;color:var(--text-muted);">চেকআউট</span></h2>
+
+      <div id="checkout-empty" style="display:none;"></div>
+
+      <div id="checkout-content" style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;">
+        <div>
+          <!-- Shipping Info -->
+          <div style="background:var(--bg-white);border-radius:var(--radius-md);padding:24px;border:1px solid var(--border-light);margin-bottom:16px;">
+            <h3 style="font-size:16px;margin-bottom:16px;">📦 Shipping Information</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="ship-name" placeholder="Your full name">
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="ship-phone" placeholder="+880 1XXXXXXXXX">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="ship-email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+              <label>Delivery Address *</label>
+              <textarea id="ship-address" placeholder="House #, Road #, Area, City" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>City *</label>
+                <select id="ship-city">
+                  <option value="">Select City</option>
+                  <option value="dhaka">Dhaka</option>
+                  <option value="chittagong">Chittagong</option>
+                  <option value="sylhet">Sylhet</option>
+                  <option value="rajshahi">Rajshahi</option>
+                  <option value="khulna">Khulna</option>
+                  <option value="barishal">Barishal</option>
+                  <option value="rangpur">Rangpur</option>
+                  <option value="mymensingh">Mymensingh</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Zip Code</label>
+                <input type="text" id="ship-zip" placeholder="e.g. 1207">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Order Notes (Optional)</label>
+              <textarea id="ship-notes" placeholder="Special delivery instructions..." rows="2"></textarea>
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div style="background:var(--bg-white);border-radius:var(--radius-md);padding:24px;border:1px solid var(--border-light);">
+            <h3 style="font-size:16px;margin-bottom:16px;">💳 Payment Method</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;" id="payment-methods">
+              <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);" class="payment-option">
+                <input type="radio" name="payment" value="cod" checked style="width:auto;">
+                <span style="font-size:20px;">💵</span>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">Cash On Delivery</div>
+                  <div style="font-size:12px;color:var(--text-muted);" class="text-bn">পণ্য পেয়ে টাকা দিন</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);" class="payment-option">
+                <input type="radio" name="payment" value="bkash" style="width:auto;">
+                <span style="font-size:20px;">📱</span>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">bKash</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Send to: 01XXXXXXXXX</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);" class="payment-option">
+                <input type="radio" name="payment" value="nagad" style="width:auto;">
+                <span style="font-size:20px;">💰</span>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">Nagad</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Send to: 01XXXXXXXXX</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);" class="payment-option">
+                <input type="radio" name="payment" value="rocket" style="width:auto;">
+                <span style="font-size:20px;">🚀</span>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">Rocket</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Send to: 01XXXXXXXXX</div>
+                </div>
+              </label>
+              <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:var(--transition);" class="payment-option">
+                <input type="radio" name="payment" value="sslcommerz" style="width:auto;">
+                <span style="font-size:20px;">💳</span>
+                <div>
+                  <div style="font-weight:600;font-size:14px;">SSLCommerz (Card / Net Banking)</div>
+                  <div style="font-size:12px;color:var(--text-muted);">Visa, Mastercard, DBBL, etc.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div id="checkout-summary" style="position:sticky;top:calc(var(--header-height) + var(--offer-bar-height) + 16px);"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="bottom-nav"></div>
+  <div id="floating-buttons"></div>
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      initPage();
+      renderCheckoutSummary();
+
+      document.querySelectorAll('.payment-option').forEach(opt => {
+        opt.addEventListener('click', function() {
+          document.querySelectorAll('.payment-option').forEach(o => o.style.borderColor = 'var(--border)');
+          this.style.borderColor = 'var(--primary)';
+          this.querySelector('input[type="radio"]').checked = true;
+        });
+      });
+
+      // Highlight default
+      document.querySelector('.payment-option input:checked')?.closest('.payment-option').style.setProperty('border-color', 'var(--primary)');
+    });
+
+    function renderCheckoutSummary() {
+      const cart = getCart();
+      if (cart.length === 0) {
+        document.getElementById('checkout-empty').innerHTML = '<div class="empty-state"><div class="icon">🛒</div><h3>Your cart is empty</h3><a href="shop.html" class="btn btn-primary mt-16">Shop Now</a></div>';
+        document.getElementById('checkout-content').style.display = 'none';
+        document.getElementById('checkout-empty').style.display = 'block';
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => {
+        const p = getProductById(item.id);
+        return sum + (p ? p.price * item.qty : 0);
+      }, 0);
+
+      const coupon = localStorage.getItem('carebox_coupon');
+      const user = getCurrentUser();
+      const { discount, discountLabel, shipping, shippingLabel, total } = calculateDiscount(subtotal, cart, user ? user.isFirstOrder : false, coupon);
+
+      document.getElementById('checkout-summary').innerHTML = `
+        <div style="background:var(--bg-white);border-radius:var(--radius-md);padding:20px;border:1px solid var(--border-light);">
+          <h3 style="font-size:16px;margin-bottom:16px;">Order Summary</h3>
+          ${cart.map(item => {
+            const p = getProductById(item.id);
+            if (!p) return '';
+            return `<div style="display:flex;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border-light);">
+              <span style="font-size:20px;">${p.emoji}</span>
+              <div style="flex:1;">
+                <p style="font-size:13px;font-weight:500;">${p.name}</p>
+                <p style="font-size:12px;color:var(--text-muted);">Qty: ${item.qty}</p>
+              </div>
+              <span style="font-size:13px;font-weight:600;">${formatPrice(p.price * item.qty)}</span>
+            </div>`;
+          }).join('')}
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Subtotal</span><span>${formatPrice(subtotal)}</span></div>
+            ${discount > 0 ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--success);margin-bottom:6px;"><span>Discount (${discountLabel})</span><span>-${formatPrice(discount)}</span></div>` : ''}
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span>Shipping</span><span>${shipping === 0 ? '<span style="color:var(--success)">FREE</span>' : formatPrice(shipping)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding-top:10px;border-top:1px solid var(--border);margin-top:8px;"><span>Total</span><span style="color:var(--primary);">${formatPrice(total)}</span></div>
+          </div>
+          <button onclick="placeOrderNow()" class="btn btn-primary btn-block btn-lg" style="margin-top:16px;">Place Order 🎉</button>
+          <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:8px;">By placing this order, you agree to our terms</p>
+        </div>`;
+    }
+
+    function placeOrderNow() {
+      const name = document.getElementById('ship-name').value.trim();
+      const phone = document.getElementById('ship-phone').value.trim();
+      const address = document.getElementById('ship-address').value.trim();
+      const city = document.getElementById('ship-city').value;
+
+      if (!name || !phone || !address || !city) {
+        showToast('Please fill in all required shipping fields', 'error');
+        return;
+      }
+
+      const payment = document.querySelector('input[name="payment"]:checked')?.value;
+      const coupon = localStorage.getItem('carebox_coupon');
+
+      const result = placeOrder({
+        shipping: { name, phone, email: document.getElementById('ship-email').value, address, city, zip: document.getElementById('ship-zip').value, notes: document.getElementById('ship-notes').value },
+        payment,
+        coupon
+      });
+
+      if (result.success) {
+        window.location.href = `order-tracking.html?id=${result.order.id}`;
+      } else {
+        showToast(result.message, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

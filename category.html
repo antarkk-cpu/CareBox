@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category - CareBox</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="offer-bar"></div>
+  <div id="header"></div>
+  <div id="mobile-menu"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div id="category-header"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <span id="product-count" style="font-size:14px;color:var(--text-muted);"></span>
+        <select id="sort-select" onchange="applyCategorySort()" style="width:auto;padding:8px 12px;font-size:13px;">
+          <option value="default">Sort by: Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+      <div class="grid-4" id="category-products"></div>
+    </div>
+  </main>
+
+  <div id="bottom-nav"></div>
+  <div id="floating-buttons"></div>
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentCategoryProducts = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initPage();
+      const catId = getUrlParam('id');
+      const category = getCategoryById(catId);
+
+      if (!category) {
+        document.getElementById('category-header').innerHTML = '<div class="empty-state"><h3>Category not found</h3><a href="categories.html" class="btn btn-primary mt-16">Browse Categories</a></div>';
+        return;
+      }
+
+      document.title = `${category.name} - CareBox`;
+      document.getElementById('breadcrumb').innerHTML = `
+        <a href="index.html">Home</a><span class="separator">›</span>
+        <a href="categories.html">Categories</a><span class="separator">›</span>
+        <span class="current">${category.name}</span>`;
+
+      document.getElementById('category-header').innerHTML = `
+        <div style="background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:var(--radius-md);padding:32px;margin-bottom:24px;color:#fff;">
+          <div style="display:flex;align-items:center;gap:16px;">
+            <span style="font-size:48px;">${category.icon}</span>
+            <div>
+              <h1 style="color:#fff;font-size:24px;margin-bottom:4px;">${category.name}</h1>
+              <p style="color:rgba(255,255,255,0.8);font-family:var(--font-bn);">${category.nameBn}</p>
+              <p style="color:rgba(255,255,255,0.7);font-size:14px;margin-top:4px;">${category.description}</p>
+            </div>
+          </div>
+        </div>`;
+
+      currentCategoryProducts = getProductsByCategory(catId);
+      renderCategoryProducts();
+    });
+
+    function applyCategorySort() {
+      const sort = document.getElementById('sort-select').value;
+      switch (sort) {
+        case 'price-low': currentCategoryProducts.sort((a, b) => a.price - b.price); break;
+        case 'price-high': currentCategoryProducts.sort((a, b) => b.price - a.price); break;
+        case 'rating': currentCategoryProducts.sort((a, b) => b.rating - a.rating); break;
+      }
+      renderCategoryProducts();
+    }
+
+    function renderCategoryProducts() {
+      document.getElementById('product-count').textContent = `${currentCategoryProducts.length} products`;
+      document.getElementById('category-products').innerHTML = currentCategoryProducts.map(p => renderProductCard(p)).join('');
+    }
+  </script>
+</body>
+</html>

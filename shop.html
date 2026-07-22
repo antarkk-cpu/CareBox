@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop - CareBox | All Healthcare Products</title>
+  <meta name="description" content="Browse all healthcare products at CareBox. BP monitors, oximeters, nebulizers, and more. Delivery charge ৳110 all over Bangladesh.">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/utilities.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="offer-bar"></div>
+  <div id="header"></div>
+  <div id="mobile-menu"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="separator">›</span>
+        <span class="current">Shop</span>
+      </div>
+
+      <div style="display:flex;gap:24px;margin-top:8px;">
+        <!-- Filters Sidebar -->
+        <aside id="filters-sidebar" style="width:240px;min-width:240px;">
+          <div style="background:var(--bg-white);border-radius:var(--radius-md);padding:20px;border:1px solid var(--border-light);">
+            <h3 style="font-size:16px;margin-bottom:16px;">Filters</h3>
+
+            <div style="margin-bottom:20px;">
+              <h4 style="font-size:13px;font-weight:600;margin-bottom:10px;">Category</h4>
+              <div id="filter-categories" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+              <h4 style="font-size:13px;font-weight:600;margin-bottom:10px;">Price Range</h4>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="price" value="all" checked onchange="applyFilters()"> All Prices
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="price" value="0-500" onchange="applyFilters()"> Under ৳500
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="price" value="500-1000" onchange="applyFilters()"> ৳500 - ৳1000
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="price" value="1000-2000" onchange="applyFilters()"> ৳1000 - ৳2000
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="price" value="2000+" onchange="applyFilters()"> Above ৳2000
+                </label>
+              </div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+              <h4 style="font-size:13px;font-weight:600;margin-bottom:10px;">Rating</h4>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="rating" value="all" checked onchange="applyFilters()"> All Ratings
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="rating" value="4.5" onchange="applyFilters()"> ★ 4.5 & above
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="radio" name="rating" value="4" onchange="applyFilters()"> ★ 4 & above
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <h4 style="font-size:13px;font-weight:600;margin-bottom:10px;">Availability</h4>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                <input type="checkbox" id="in-stock-only" onchange="applyFilters()"> In Stock Only
+              </label>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Products -->
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+            <h2 style="font-size:20px;">All Products <span id="product-count" style="font-size:14px;color:var(--text-muted);font-weight:400;"></span></h2>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <input type="text" class="search-input" placeholder="Search products..." style="width:200px;padding:8px 14px;font-size:13px;">
+              <select id="sort-select" onchange="applyFilters()" style="width:auto;padding:8px 12px;font-size:13px;">
+                <option value="default">Sort by: Featured</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rating">Highest Rated</option>
+                <option value="newest">Newest</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3" id="shop-products"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="bottom-nav"></div>
+  <div id="floating-buttons"></div>
+  <div id="footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      initPage();
+
+      // Build category filters
+      const catContainer = document.getElementById('filter-categories');
+      catContainer.innerHTML = CATEGORIES.map(c => `
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="radio" name="category" value="${c.id}" onchange="applyFilters()"> ${c.name}
+        </label>
+      `).join('') + `<label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="radio" name="category" value="all" checked onchange="applyFilters()"> All Categories
+      </label>`;
+
+      // Check URL params
+      const catParam = getUrlParam('category');
+      if (catParam) {
+        const radio = catContainer.querySelector(`input[value="${catParam}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      applyFilters();
+    });
+
+    function applyFilters() {
+      let products = [...PRODUCTS];
+
+      // Category
+      const cat = document.querySelector('input[name="category"]:checked')?.value;
+      if (cat && cat !== 'all') {
+        products = products.filter(p => p.category === cat);
+      }
+
+      // Price
+      const price = document.querySelector('input[name="price"]:checked')?.value;
+      if (price && price !== 'all') {
+        if (price.includes('+')) {
+          const min = parseInt(price);
+          products = products.filter(p => p.price >= min);
+        } else {
+          const [min, max] = price.split('-').map(Number);
+          products = products.filter(p => p.price >= min && p.price <= max);
+        }
+      }
+
+      // Rating
+      const rating = document.querySelector('input[name="rating"]:checked')?.value;
+      if (rating && rating !== 'all') {
+        products = products.filter(p => p.rating >= parseFloat(rating));
+      }
+
+      // Stock
+      if (document.getElementById('in-stock-only')?.checked) {
+        products = products.filter(p => p.stock === 'in-stock');
+      }
+
+      // Sort
+      const sort = document.getElementById('sort-select')?.value;
+      switch (sort) {
+        case 'price-low': products.sort((a, b) => a.price - b.price); break;
+        case 'price-high': products.sort((a, b) => b.price - a.price); break;
+        case 'rating': products.sort((a, b) => b.rating - a.rating); break;
+      }
+
+      document.getElementById('product-count').textContent = `(${products.length} products)`;
+
+      if (products.length === 0) {
+        document.getElementById('shop-products').innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="icon">🔍</div>
+            <h3>No products found</h3>
+            <p>Try adjusting your filters</p>
+          </div>`;
+        return;
+      }
+
+      document.getElementById('shop-products').innerHTML = products.map(p => renderProductCard(p, true)).join('');
+    }
+  </script>
+</body>
+</html>
